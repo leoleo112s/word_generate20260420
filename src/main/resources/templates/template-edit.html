@@ -10,7 +10,8 @@
         body { background-color: #f8f9fa; }
         .navbar-brand { font-weight: 600; }
         .card { box-shadow: 0 1px 4px rgba(0,0,0,.08); }
-        .var-chip { background: #dbeafe; color: #1e40af; padding: 3px 10px; border-radius: 12px; font-size: .82em; margin: 3px; display: inline-block; font-family: monospace; }
+        .var-chip { background: #dbeafe; color: #1e40af; padding: 3px 10px; border-radius: 12px;
+                    font-size: .82em; margin: 3px; display: inline-block; font-family: monospace; }
     </style>
 </head>
 <body>
@@ -20,7 +21,6 @@
         <div class="collapse navbar-collapse">
             <ul class="navbar-nav me-auto">
                 <li class="nav-item"><a class="nav-link" href="/templates"><i class="bi bi-file-text me-1"></i>文档模板</a></li>
-                <li class="nav-item"><a class="nav-link" href="/api-configs"><i class="bi bi-plug me-1"></i>API 连接</a></li>
             </ul>
         </div>
     </div>
@@ -57,9 +57,10 @@
                     <div class="col-md-4">
                         <label class="form-label">
                             意图关键词
-                            <span class="text-muted small ms-1" data-bs-toggle="tooltip"
-                                  title="Dify 传入的 intentKey 与此处关键词匹配（逗号分隔，支持多个）">
-                                <i class="bi bi-question-circle"></i>
+                            <span class="text-muted small ms-1"
+                                  title="Dify 传入的 intentKey 与此处关键词匹配（逗号分隔）">
+                                <i class="bi bi-question-circle" data-bs-toggle="tooltip"
+                                   data-bs-title="Dify 传入的 intentKey 与此处任一关键词匹配时使用该模板，逗号分隔，支持多个"></i>
                             </span>
                         </label>
                         <input type="text" class="form-control" name="intentKeywords"
@@ -81,7 +82,7 @@
                 </div>
                 <div class="mt-3">
                     <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-save me-1"></i>保存基本信息
+                        <i class="bi bi-save me-1"></i>保存
                     </button>
                     <a href="/templates" class="btn btn-outline-secondary ms-2">返回列表</a>
                 </div>
@@ -90,199 +91,39 @@
     </div>
 
     <!-- 模板变量（仅编辑时展示） -->
-    <div th:if="${!isNew}" class="card mb-4">
+    <div th:if="${!isNew}" class="card">
         <div class="card-header fw-semibold">
             <i class="bi bi-braces me-2"></i>模板变量
-            <span class="text-muted small ms-2">（从 .docx 文件自动解析）</span>
+            <span class="text-muted small ms-2 fw-normal">从 .docx 文件自动解析，Dify 的 data 字段需与这些变量名一致</span>
         </div>
         <div class="card-body">
             <div th:if="${#lists.isEmpty(variables)}" class="text-muted small">
-                未检测到变量，请确认已上传模板文件，且使用 <code>{{变量名}}</code> 语法
+                未检测到变量。请确认已上传模板文件，并使用
+                <code>{{变量名}}</code> 语法标记动态字段。
             </div>
             <div th:each="v : ${variables}" class="var-chip">
-                <span>{{</span><span th:text="${v}"></span><span>}}</span>
+                <span th:text="'{{' + v + '}}'"></span>
             </div>
-        </div>
-    </div>
-
-    <!-- 字段映射（仅编辑时展示） -->
-    <div th:if="${!isNew}" class="card mb-4">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <span class="fw-semibold"><i class="bi bi-arrow-left-right me-2"></i>字段映射配置</span>
-            <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addMappingModal">
-                <i class="bi bi-plus-lg me-1"></i>添加映射
-            </button>
-        </div>
-        <div class="card-body p-0">
-            <table class="table table-hover mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th>模板变量</th>
-                        <th>类型</th>
-                        <th>数据来源</th>
-                        <th>JSONPath / 静态值</th>
-                        <th>默认值</th>
-                        <th style="width:80px">操作</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr th:each="m : ${mappings}">
-                        <td><code th:text="'{{' + m.fieldName + '}}'"></code></td>
-                        <td>
-                            <span th:text="${m.fieldType}" class="badge bg-secondary"></span>
-                        </td>
-                        <td class="small">
-                            <span th:if="${m.apiConfig != null}" th:text="${m.apiConfig.name}"></span>
-                            <span th:if="${m.staticValue != null and !#strings.isEmpty(m.staticValue)}"
-                                  class="text-muted">静态值</span>
-                            <span th:if="${m.apiConfig == null and (m.staticValue == null or #strings.isEmpty(m.staticValue))}"
-                                  class="text-muted">默认值</span>
-                        </td>
-                        <td class="small text-muted" th:text="${m.responseJsonPath ?: m.staticValue}"></td>
-                        <td class="small text-muted" th:text="${m.defaultValue}"></td>
-                        <td>
-                            <form th:action="@{/api/templates/mappings/{id}(id=${m.id})}"
-                                  method="post" class="d-inline"
-                                  onsubmit="return confirm('确认删除此映射？')">
-                                <input type="hidden" name="_method" value="delete">
-                                <button type="button" class="btn btn-sm btn-outline-danger"
-                                        onclick="deleteMapping([[${m.id}]])">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </form>
-                        </td>
-                    </tr>
-                    <tr th:if="${#lists.isEmpty(mappings)}">
-                        <td colspan="6" class="text-center text-muted py-3">暂无字段映射</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-    <!-- 添加映射 Modal -->
-    <div class="modal fade" id="addMappingModal" tabindex="-1">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">添加字段映射</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label class="form-label">模板变量名 <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" id="mFieldName" placeholder="如: userName">
-                            <div class="form-text">对应模板中 <code>{{变量名}}</code> 的变量名</div>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label">字段类型</label>
-                            <select class="form-select" id="mFieldType">
-                                <option value="TEXT">TEXT（文本）</option>
-                                <option value="IMAGE">IMAGE（图片）</option>
-                                <option value="LIST">LIST（列表）</option>
-                            </select>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label">默认值</label>
-                            <input type="text" class="form-control" id="mDefaultValue" placeholder="为空时的默认值">
-                        </div>
-
-                        <div class="col-12">
-                            <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" id="useStaticToggle"
-                                       onchange="toggleSourceType(this.checked)">
-                                <label class="form-check-label" for="useStaticToggle">使用静态固定值（不调用 API）</label>
-                            </div>
-                        </div>
-
-                        <div id="apiSection" class="col-12">
-                            <div class="row g-3">
-                                <div class="col-md-5">
-                                    <label class="form-label">API 连接</label>
-                                    <select class="form-select" id="mApiConfigId">
-                                        <option value="">-- 不调用 API --</option>
-                                        <option th:each="c : ${apiConfigs}" th:value="${c.id}" th:text="${c.name}"></option>
-                                    </select>
-                                </div>
-                                <div class="col-md-4">
-                                    <label class="form-label">
-                                        查询参数
-                                        <span class="text-muted small" data-bs-toggle="tooltip"
-                                              title='JSON 格式，支持 ${paramName} 占位符，如 {"orderId":"${orderId}"}'>
-                                            <i class="bi bi-question-circle"></i>
-                                        </span>
-                                    </label>
-                                    <input type="text" class="form-control" id="mApiPathParams"
-                                           placeholder='{"orderId":"${orderId}"}'>
-                                </div>
-                                <div class="col-md-3">
-                                    <label class="form-label">JSONPath</label>
-                                    <input type="text" class="form-control" id="mJsonPath"
-                                           placeholder="$.data.name">
-                                </div>
-                            </div>
-                        </div>
-
-                        <div id="staticSection" class="col-12" style="display:none">
-                            <label class="form-label">静态固定值</label>
-                            <input type="text" class="form-control" id="mStaticValue" placeholder="直接填写固定值">
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
-                    <button type="button" class="btn btn-primary" onclick="saveMapping()">保存映射</button>
-                </div>
+            <div th:if="${!#lists.isEmpty(variables)}" class="mt-3 p-3 bg-light rounded small text-muted">
+                <strong>Dify 调用示例：</strong><br>
+                <code>
+                    POST /api/generate<br>
+                    {<br>
+                    &nbsp;&nbsp;"intentKey": "<span th:text="${#strings.arraySplit(template.intentKeywords ?: 'your_intent', ',')[0]}"></span>",<br>
+                    &nbsp;&nbsp;"data": {<br>
+                    <span th:each="v, stat : ${variables}">
+                        &nbsp;&nbsp;&nbsp;&nbsp;"<span th:text="${v}"></span>": "..."<span th:if="${!stat.last}">,</span><br>
+                    </span>
+                    &nbsp;&nbsp;}<br>
+                    }
+                </code>
             </div>
         </div>
     </div>
 </div>
-
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script th:inline="javascript">
-    const templateId = [[${template.id}]];
-
-    function toggleSourceType(isStatic) {
-        document.getElementById('apiSection').style.display = isStatic ? 'none' : 'block';
-        document.getElementById('staticSection').style.display = isStatic ? 'block' : 'none';
-    }
-
-    function saveMapping() {
-        const fieldName = document.getElementById('mFieldName').value.trim();
-        if (!fieldName) { alert('请填写模板变量名'); return; }
-
-        const isStatic = document.getElementById('useStaticToggle').checked;
-        const payload = {
-            fieldName,
-            fieldType: document.getElementById('mFieldType').value,
-            defaultValue: document.getElementById('mDefaultValue').value,
-            apiConfigId: isStatic ? null : (document.getElementById('mApiConfigId').value || null),
-            apiPathParams: isStatic ? null : document.getElementById('mApiPathParams').value,
-            responseJsonPath: isStatic ? null : document.getElementById('mJsonPath').value,
-            staticValue: isStatic ? document.getElementById('mStaticValue').value : null,
-        };
-
-        fetch('/api/templates/' + templateId + '/mappings', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify(payload)
-        }).then(r => {
-            if (r.ok) { location.reload(); }
-            else { r.text().then(t => alert('保存失败: ' + t)); }
-        });
-    }
-
-    function deleteMapping(mappingId) {
-        if (!confirm('确认删除此映射？')) return;
-        fetch('/api/templates/mappings/' + mappingId, { method: 'DELETE' })
-            .then(r => { if (r.ok) location.reload(); });
-    }
-
-    // 初始化 tooltips
-    document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => {
-        new bootstrap.Tooltip(el);
-    });
+<script>
+    document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));
 </script>
 </body>
 </html>

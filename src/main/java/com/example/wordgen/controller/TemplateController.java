@@ -1,8 +1,6 @@
 package com.example.wordgen.controller;
 
-import com.example.wordgen.dto.FieldMappingDto;
 import com.example.wordgen.entity.DocumentTemplate;
-import com.example.wordgen.entity.TemplateFieldMapping;
 import com.example.wordgen.service.TemplateService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -49,37 +47,11 @@ public class TemplateController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * 解析 .docx 模板中所有 {{变量名}}，供 Dify 配置参考
+     */
     @GetMapping("/{id}/fields")
     public ResponseEntity<Map<String, Object>> getFields(@PathVariable Long id) {
-        List<String> variables = templateService.getTemplateVariables(id);
-        return ResponseEntity.ok(Map.of("variables", variables));
-    }
-
-    // ---- 字段映射 ----
-
-    @GetMapping("/{id}/mappings")
-    public List<TemplateFieldMapping> getMappings(@PathVariable Long id) {
-        return templateService.getMappings(id);
-    }
-
-    @PostMapping("/{id}/mappings")
-    public ResponseEntity<TemplateFieldMapping> addMapping(
-            @PathVariable Long id,
-            @RequestBody FieldMappingDto dto) {
-        return ResponseEntity.ok(templateService.saveMapping(id, dto));
-    }
-
-    @PutMapping("/mappings/{mappingId}")
-    public ResponseEntity<TemplateFieldMapping> updateMapping(
-            @PathVariable Long mappingId,
-            @RequestBody FieldMappingDto dto) {
-        dto.setId(mappingId);
-        return ResponseEntity.ok(templateService.updateMapping(mappingId, dto));
-    }
-
-    @DeleteMapping("/mappings/{mappingId}")
-    public ResponseEntity<Void> deleteMapping(@PathVariable Long mappingId) {
-        templateService.deleteMapping(mappingId);
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.ok(Map.of("variables", templateService.getTemplateVariables(id)));
     }
 }

@@ -20,17 +20,16 @@
         <div class="collapse navbar-collapse">
             <ul class="navbar-nav me-auto">
                 <li class="nav-item"><a class="nav-link active" href="/templates"><i class="bi bi-file-text me-1"></i>文档模板</a></li>
-                <li class="nav-item"><a class="nav-link" href="/api-configs"><i class="bi bi-plug me-1"></i>API 连接</a></li>
             </ul>
         </div>
     </div>
 </nav>
 <div class="container pb-5">
-    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show">
         <span th:text="${success}"></span>
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
-    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show">
         <span th:text="${error}"></span>
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>

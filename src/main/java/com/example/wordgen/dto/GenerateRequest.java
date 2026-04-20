@@ -9,13 +9,13 @@ import java.util.Map;
 public class GenerateRequest {
 
     /**
-     * Dify 识别出的意图标识，用于匹配模板
+     * Dify 识别出的意图标识，用于匹配文档模板
      */
     @NotBlank(message = "intentKey 不能为空")
     private String intentKey;
 
     /**
-     * 业务参数，传给业务 API 时作为查询参数（支持占位符替换）
+     * 文档所需全部字段值，key 与模板 {{变量名}} 一一对应，由 Dify 负责保证字段名匹配
      */
-    private Map<String, String> params;
+    private Map<String, Object> data;
 }

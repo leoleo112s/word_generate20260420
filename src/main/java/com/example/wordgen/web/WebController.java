@@ -1,8 +1,6 @@
 package com.example.wordgen.web;
 
-import com.example.wordgen.entity.ApiConfig;
 import com.example.wordgen.entity.DocumentTemplate;
-import com.example.wordgen.repository.ApiConfigRepository;
 import com.example.wordgen.service.TemplateService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
@@ -11,29 +9,22 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.util.List;
-
 @Controller
 @RequiredArgsConstructor
 public class WebController {
 
     private final TemplateService templateService;
-    private final ApiConfigRepository apiConfigRepository;
 
     @GetMapping("/")
     public String index() {
         return "redirect:/templates";
     }
 
-    // ---- 模板列表 ----
-
     @GetMapping("/templates")
     public String templateList(Model model) {
         model.addAttribute("templates", templateService.listAll());
         return "template-list";
     }
-
-    // ---- 新建模板 ----
 
     @GetMapping("/templates/new")
     public String newTemplateForm(Model model) {
@@ -59,18 +50,10 @@ public class WebController {
         }
     }
 
-    // ---- 编辑模板 ----
-
     @GetMapping("/templates/{id}/edit")
     public String editTemplateForm(@PathVariable Long id, Model model) {
-        DocumentTemplate template = templateService.getById(id);
-        List<ApiConfig> apiConfigs = apiConfigRepository.findAll();
-        List<String> variables = templateService.getTemplateVariables(id);
-
-        model.addAttribute("template", template);
-        model.addAttribute("apiConfigs", apiConfigs);
-        model.addAttribute("variables", variables);
-        model.addAttribute("mappings", templateService.getMappings(id));
+        model.addAttribute("template", templateService.getById(id));
+        model.addAttribute("variables", templateService.getTemplateVariables(id));
         model.addAttribute("isNew", false);
         return "template-edit";
     }
@@ -97,42 +80,5 @@ public class WebController {
         templateService.delete(id);
         ra.addFlashAttribute("success", "模板已删除");
         return "redirect:/templates";
-    }
-
-    // ---- API 连接配置 ----
-
-    @GetMapping("/api-configs")
-    public String apiConfigList(Model model) {
-        model.addAttribute("configs", apiConfigRepository.findAll());
-        return "api-config-list";
-    }
-
-    @PostMapping("/api-configs/save")
-    public String saveApiConfig(
-            @RequestParam(required = false) Long id,
-            @RequestParam String name,
-            @RequestParam String baseUrl,
-            @RequestParam(defaultValue = "GET") String method,
-            @RequestParam(required = false) String headers,
-            @RequestParam(defaultValue = "NONE") String authType,
-            @RequestParam(required = false) String authValue,
-            RedirectAttributes ra) {
-        ApiConfig config = id != null ? apiConfigRepository.findById(id).orElse(new ApiConfig()) : new ApiConfig();
-        config.setName(name);
-        config.setBaseUrl(baseUrl);
-        config.setMethod(method);
-        config.setHeaders(headers);
-        config.setAuthType(authType);
-        config.setAuthValue(authValue);
-        apiConfigRepository.save(config);
-        ra.addFlashAttribute("success", "API 配置已保存");
-        return "redirect:/api-configs";
-    }
-
-    @PostMapping("/api-configs/{id}/delete")
-    public String deleteApiConfig(@PathVariable Long id, RedirectAttributes ra) {
-        apiConfigRepository.deleteById(id);
-        ra.addFlashAttribute("success", "API 配置已删除");
-        return "redirect:/api-configs";
     }
 }
