@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>文档模板 - 智能文档生成系统</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body { background-color: #f8f9fa; }
+        .navbar-brand { font-weight: 600; }
+        .card { box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+        .badge-keyword { background: #e9ecef; color: #495057; padding: 2px 8px; border-radius: 12px; font-size: .8em; margin: 2px; display: inline-block; }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
+    <div class="container">
+        <a class="navbar-brand" href="/"><i class="bi bi-file-earmark-word me-2"></i>智能文档生成系统</a>
+        <div class="collapse navbar-collapse">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link active" href="/templates"><i class="bi bi-file-text me-1"></i>文档模板</a></li>
+                <li class="nav-item"><a class="nav-link" href="/api-configs"><i class="bi bi-plug me-1"></i>API 连接</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+<div class="container pb-5">
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0"><i class="bi bi-file-text me-2"></i>文档模板管理</h4>
+        <a href="/templates/new" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>新建模板</a>
+    </div>
+
+    <div class="card">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>模板名称</th>
+                        <th>意图关键词</th>
+                        <th>说明</th>
+                        <th>创建时间</th>
+                        <th style="width:140px">操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="t : ${templates}">
+                        <td>
+                            <i class="bi bi-file-earmark-word text-primary me-1"></i>
+                            <span th:text="${t.name}"></span>
+                        </td>
+                        <td>
+                            <span th:each="kw : ${#strings.arraySplit(t.intentKeywords ?: '', ',')}"
+                                  class="badge-keyword" th:text="${#strings.trim(kw)}"></span>
+                        </td>
+                        <td class="text-muted small" th:text="${t.description}"></td>
+                        <td class="text-muted small" th:text="${#temporals.format(t.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
+                        <td>
+                            <a th:href="@{/templates/{id}/edit(id=${t.id})}" class="btn btn-sm btn-outline-primary me-1">
+                                <i class="bi bi-pencil"></i> 配置
+                            </a>
+                            <form th:action="@{/templates/{id}/delete(id=${t.id})}" method="post" class="d-inline"
+                                  onsubmit="return confirm('确认删除此模板吗？')">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(templates)}">
+                        <td colspan="5" class="text-center text-muted py-4">
+                            暂无模板，<a href="/templates/new">点击新建</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
