@@ -24,7 +24,7 @@ spring:
     cache: false
 
 app:
-  upload-dir: ./uploads
-  output-dir: ./output
+  upload-dir: ${user.home}/wordgen/uploads
+  output-dir: ${user.home}/wordgen/output
   # 生成文档的下载地址前缀（如部署到公网，修改此值）
   download-base-url: http://localhost:8080

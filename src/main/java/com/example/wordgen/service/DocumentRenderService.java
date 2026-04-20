@@ -23,16 +23,19 @@ public class DocumentRenderService {
      * 使用 poi-tl 渲染模板，输出到文件，返回输出文件路径
      */
     public String render(String templateFilePath, Map<String, Object> renderData, String fileNamePrefix) throws Exception {
-        File outDir = new File(outputDir);
-        if (!outDir.exists()) {
-            outDir.mkdirs();
-        }
+        File outDir = Paths.get(outputDir).toAbsolutePath().toFile();
+        if (!outDir.exists()) outDir.mkdirs();
 
         String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
         String shortId = UUID.randomUUID().toString().substring(0, 8);
-        String outputFileName = (fileNamePrefix != null ? fileNamePrefix : "document")
-                + "_" + timestamp + "_" + shortId + ".docx";
-        String outputPath = Paths.get(outputDir, outputFileName).toString();
+        // 只保留 ASCII 字母数字和 -_，确保跨平台文件名兼容
+        String safePrefix = (fileNamePrefix != null ? fileNamePrefix : "document")
+                .replaceAll("[^a-zA-Z0-9\\-_]", "_")
+                .replaceAll("_{2,}", "_")
+                .replaceAll("^_+|_+$", "");
+        if (safePrefix.isEmpty()) safePrefix = "document";
+        String outputFileName = safePrefix + "_" + timestamp + "_" + shortId + ".docx";
+        String outputPath = new File(outDir, outputFileName).getAbsolutePath();
 
         log.info("渲染文档: 模板={}, 输出={}", templateFilePath, outputPath);
 

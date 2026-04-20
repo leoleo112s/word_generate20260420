@@ -71,14 +71,14 @@ public class TemplateService {
     }
 
     private String saveFile(MultipartFile file) throws IOException {
-        File dir = new File(uploadDir);
+        File dir = Paths.get(uploadDir).toAbsolutePath().toFile();
         if (!dir.exists()) dir.mkdirs();
         String original = file.getOriginalFilename();
         String ext = (original != null && original.contains("."))
                 ? original.substring(original.lastIndexOf('.')) : ".docx";
-        String filePath = Paths.get(uploadDir, UUID.randomUUID() + ext).toString();
-        file.transferTo(new File(filePath));
-        log.info("模板文件已保存: {}", filePath);
-        return filePath;
+        File dest = new File(dir, UUID.randomUUID() + ext);
+        file.transferTo(dest.getAbsoluteFile());
+        log.info("模板文件已保存: {}", dest.getAbsolutePath());
+        return dest.getAbsolutePath();
     }
 }

@@ -40,7 +40,7 @@ public class DocumentService {
         Map<String, Object> renderData = request.getData() != null ? request.getData() : new HashMap<>();
 
         try {
-            String outputPath = renderService.render(template.getTemplateFilePath(), renderData, template.getName());
+            String outputPath = renderService.render(template.getTemplateFilePath(), renderData, request.getIntentKey());
             String fileName = new File(outputPath).getName();
             String downloadUrl = downloadBaseUrl + "/api/files/" + fileName;
             return GenerateResponse.ok(downloadUrl, fileName);
